@@ -1,0 +1,109 @@
+media:
+  input: public/uploads
+  output: /uploads
+  categories: [image]
+  rename: safe
+
+content:
+  - name: blog
+    label: Posts
+    type: collection
+    path: src/content/blog
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+      - name: description
+        label: Subtext / Summary (optional)
+        type: text
+        description: Short preview shown under the title on the main wall.
+      - name: image
+        label: Cover Image (optional)
+        type: image
+        description: Optional thumbnail/banner displayed on the wall and top of the post.
+      - name: tags
+        label: Tags (optional)
+        type: string
+        list: true
+      - name: draft
+        label: Draft
+        type: boolean
+        default: false
+        description: Drafts are hidden from the published blog.
+      - name: body
+        label: Content
+        type: rich-text
+        description: Write your post here. Drag & drop or paste multiple images directly into the text, or type / to insert blocks.
+
+  - name: settings
+    label: Site Settings
+    type: file
+    path: src/data/site.json
+    fields:
+      - name: title
+        label: Blog Title
+        type: string
+        required: true
+      - name: description
+        label: Site Description (SEO / RSS)
+        type: text
+        required: true
+      - name: author
+        label: Author Name
+        type: string
+        required: true
+      - name: intro
+        label: Wall Intro (optional)
+        type: text
+        description: Short welcome blurb shown at the top of the main wall page. Leave empty to hide.
+      - name: email
+        label: Contact Email (optional)
+        type: string
+      - name: socials
+        label: Social Links (optional)
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Label
+            type: string
+            required: true
+          - name: href
+            label: URL
+            type: string
+            required: true
+      - name: giscus
+        label: GitHub Comments (Giscus)
+        type: object
+        description: Fill these in from https://giscus.app after enabling GitHub Discussions on your public repo.
+        fields:
+          - name: enabled
+            label: Enable Comments
+            type: boolean
+            default: false
+          - name: repo
+            label: Repository (owner/repo)
+            type: string
+          - name: repoId
+            label: Repository ID (data-repo-id)
+            type: string
+          - name: category
+            label: Discussion Category
+            type: string
+            default: Announcements
+          - name: categoryId
+            label: Category ID (data-category-id)
+            type: string

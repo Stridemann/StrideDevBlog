@@ -1,0 +1,38 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import { withBase } from "@lib/utils";
+
+const posts = await getCollection("blog", ({ data }) => !data.draft);
+const tags = [...new Set(posts.flatMap((post) => post.data.tags || []))].sort();
+---
+
+<Layout title="Tags" description="List of tags used across posts.">
+  <Container>
+    <div class="space-y-10" data-pagefind-ignore>
+      <h1 class="animate text-2xl font-semibold text-black dark:text-white">
+        All Tags
+      </h1>
+      {
+        tags.length > 0 ? (
+          <div class="animate flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <a
+                href={withBase(`/tags/${tag}`)}
+                class="rounded-sm border border-black/15 px-2.5 py-1 text-sm transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black focus-visible:bg-black/5 focus-visible:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:bg-white/5 dark:focus-visible:text-white"
+              >
+                #{tag}{" "}
+                <span class="text-xs opacity-65">
+                  ({posts.filter((post) => post.data.tags?.includes(tag)).length})
+                </span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="text-sm opacity-75">No tags yet.</p>
+        )
+      }
+    </div>
+  </Container>
+</Layout>

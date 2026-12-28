@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#171717" />
+  <rect x="32" y="32" width="736" height="386" rx="16" stroke="#404040" stroke-width="2" />
+  <circle cx="84" cy="76" r="8" fill="#525252" />
+  <circle cx="112" cy="76" r="8" fill="#525252" />
+  <circle cx="140" cy="76" r="8" fill="#525252" />
+  <text x="84" y="210" fill="#fafafa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="42" font-weight="600">
+    Hello, DevBlog.
+  </text>
+  <text x="84" y="264" fill="#a3a3a3" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22">
+    Markdown + Pages CMS + GitHub Pages
+  </text>
+  <rect x="84" y="310" width="180" height="6" rx="3" fill="#525252" />
+</svg>

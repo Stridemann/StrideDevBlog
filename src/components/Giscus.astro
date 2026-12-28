@@ -1,0 +1,55 @@
+---
+import { GISCUS } from "@consts";
+
+const isGiscusConfigured =
+  GISCUS.ENABLED &&
+  [GISCUS.REPO, GISCUS.REPO_ID, GISCUS.CATEGORY, GISCUS.CATEGORY_ID].every(
+    Boolean,
+  );
+---
+
+{
+  isGiscusConfigured && (
+    <section class="giscus-wrapper">
+      <div class="giscus" />
+      <script
+        is:inline
+        data-astro-rerun
+        data-repo={GISCUS.REPO}
+        data-repo-id={GISCUS.REPO_ID}
+        data-category={GISCUS.CATEGORY}
+        data-category-id={GISCUS.CATEGORY_ID}
+      >
+        (() => {
+          const current = document.currentScript;
+          const container = current?.previousElementSibling;
+          if (!current || !container) return;
+
+          const isDark = document.documentElement.classList.contains("dark");
+          const script = document.createElement("script");
+          script.src = "https://giscus.app/client.js";
+          script.async = true;
+          script.crossOrigin = "anonymous";
+          script.setAttribute("data-repo", current.dataset.repo || "");
+          script.setAttribute("data-repo-id", current.dataset.repoId || "");
+          script.setAttribute("data-category", current.dataset.category || "");
+          script.setAttribute(
+            "data-category-id",
+            current.dataset.categoryId || "",
+          );
+          script.setAttribute("data-mapping", "pathname");
+          script.setAttribute("data-strict", "0");
+          script.setAttribute("data-reactions-enabled", "1");
+          script.setAttribute("data-emit-metadata", "0");
+          script.setAttribute("data-input-position", "top");
+          script.setAttribute("data-theme", isDark ? "dark" : "light");
+          script.setAttribute("data-lang", "en");
+          script.setAttribute("data-loading", "lazy");
+
+          container.innerHTML = "";
+          container.appendChild(script);
+        })();
+      </script>
+    </section>
+  )
+}

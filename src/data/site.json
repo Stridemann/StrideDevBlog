@@ -1,0 +1,15 @@
+{
+  "title": "DevBlog",
+  "description": "Notes, experiments, and dev logs.",
+  "author": "Your Name",
+  "intro": "Welcome to my dev blog. Short notes, build logs, and things worth sharing.",
+  "email": "",
+  "socials": [],
+  "giscus": {
+    "enabled": false,
+    "repo": "",
+    "repoId": "",
+    "category": "Announcements",
+    "categoryId": ""
+  }
+}
