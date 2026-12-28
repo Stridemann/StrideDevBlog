@@ -1,15 +1,13 @@
 {
-  "title": "DevBlog",
+  "title": "Stride Dev Blog",
   "description": "Notes, experiments, and dev logs.",
-  "author": "Your Name",
+  "author": "Ryan R",
   "intro": "Welcome to my dev blog. Short notes, build logs, and things worth sharing.",
-  "email": "",
-  "socials": [],
   "giscus": {
-    "enabled": false,
-    "repo": "",
-    "repoId": "",
+    "enabled": true,
+    "repo": "Stridemann/StrideDevBlog",
+    "repoId": "R_kgDOWlfiFA",
     "category": "Announcements",
-    "categoryId": ""
+    "categoryId": "DIC_kwDOWlfiFM4DOne_"
   }
 }
