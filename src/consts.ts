@@ -1,5 +1,23 @@
 import type { GiscusConfig, Metadata, Site, Socials } from "@types";
-import siteConfig from "./data/site.json";
+import rawSiteConfig from "./data/site.json";
+
+type RawSiteConfig = {
+  title: string;
+  description: string;
+  author: string;
+  intro?: string | null;
+  email?: string | null;
+  socials?: { name: string; href: string }[] | null;
+  giscus?: {
+    enabled?: boolean | null;
+    repo?: string | null;
+    repoId?: string | null;
+    category?: string | null;
+    categoryId?: string | null;
+  } | null;
+};
+
+const siteConfig = rawSiteConfig as RawSiteConfig;
 
 export const SITE: Site = {
   TITLE: siteConfig.title,
@@ -19,11 +37,7 @@ export const BLOG: Metadata = {
   DESCRIPTION: `All posts published on ${siteConfig.title}.`,
 };
 
-type RawSocial = { name: string; href: string };
-
-export const SOCIALS: Socials = (
-  (siteConfig.socials ?? []) as RawSocial[]
-).map((item) => ({
+export const SOCIALS: Socials = (siteConfig.socials ?? []).map((item) => ({
   NAME: item.name,
   HREF: item.href,
 }));

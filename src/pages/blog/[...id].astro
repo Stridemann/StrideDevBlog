@@ -46,8 +46,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 <Layout
   title={post.data.title}
-  description={post.data.description}
-  image={post.data.image}
+  description={post.data.description ?? undefined}
+  image={post.data.image ?? undefined}
 >
   <Container>
     <div class="animate">
