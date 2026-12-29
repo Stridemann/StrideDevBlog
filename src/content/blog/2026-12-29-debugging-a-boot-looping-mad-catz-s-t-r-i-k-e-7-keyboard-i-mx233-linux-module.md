@@ -8,7 +8,7 @@ tags:
   - reverse-engineering
   - embedded-linux
   - uart
-draft: true
+draft: false
 ---
 
 My old Mad Catz S.T.R.I.K.E. 7 started boot-looping: the V.E.N.O.M. touchscreen shows the startup logo, then restarts 5–10 seconds later. On the PC side, only the internal 4-port USB hub (`1a40:0101`) shows up — the keyboard itself never enumerates.
