@@ -1,13 +1,7 @@
 ---
-title: >-
-  Debugging a Boot-Looping Mad Catz S.T.R.I.K.E. 7 Keyboard (i.MX233 Linux
-  Module)
+title: Debugging a Boot-Looping Mad Catz S.T.R.I.K.E. 7 Keyboard (i.MX233 Linux Module)
 date: 2026-12-29
-description: >-
-  My Mad Catz S.T.R.I.K.E. 7 keyboard got stuck rebooting on the splash logo
-  every few seconds. Here's how to get UART logs, trigger ROM recovery mode, and
-  get the keyboard booting again by disconnecting the LCD — plus what I found
-  poking around the power rails.
+description: My Mad Catz S.T.R.I.K.E. 7 keyboard got stuck rebooting on the splash logo every few seconds. Here's how to get UART logs, trigger ROM recovery mode, and get the keyboard booting again by disconnecting the LCD — plus what I found poking around the power rails.
 image: /uploads/fracture-preview.png
 tags:
   - hardware
@@ -16,11 +10,12 @@ tags:
   - uart
 draft: true
 ---
+
 My old Mad Catz S.T.R.I.K.E. 7 started boot-looping: the V.E.N.O.M. touchscreen shows the startup logo, then restarts 5–10 seconds later. On the PC side, only the internal 4-port USB hub (`1a40:0101`) shows up — the keyboard itself never enumerates.
 
 The V.E.N.O.M. module is basically a small ARM9 Linux computer tucked inside a gaming keyboard, so instead of guessing, I opened it up to get serial logs and see what's actually failing.
 
-[IMAGE: V.E.N.O.M. mainboard overview showing the CPU, NAND flash, RAM, and connectors]
+![](/uploads/Annotated_S.T.R.I.K.E._7_V.E.N.O.M._mainboard.png)
 
 ## Mainboard Hardware
 
@@ -44,9 +39,11 @@ The board exposes the i.MX233 debug UART (`ttyAM0`) at **3.3 V logic, `115200 8N
 picocom -b 115200 /dev/ttyUSB0
 ```
 
-[IMAGE: Close-up of the V.E.N.O.M. mainboard highlighting the UART TX pad and GND pad]
-
 As soon as the board gets power, you'll see the early bootloader (`PowerPrep`) followed by the Linux 2.6.31 boot stream and, if it survives startup, a `madcatz login:` prompt.
+
+2 pins for UART (TX), use any, connect to your RX pin:
+
+![](/uploads/UART.png)
 
 ## USB ROM Recovery Mode
 
@@ -73,7 +70,7 @@ A quick workaround to check if the board can finish booting is to unplug the LCD
 2. Release the latch on the mainboard's LCD ribbon connector (`J200`) and slide the flex cable out gently. Don't hot-plug it while powered.
 3. Plug in **USB only** (leave the external power adapter unplugged) and watch `lsusb` or UART.
 
-[IMAGE: LCD ribbon connector (J200) on the mainboard showing where to disconnect the display]
+![](/uploads/LED_FlexCable.png "LCD ribbon connector (J200) on the mainboard showing where to disconnect the display")
 
 With the LCD disconnected and powered from USB alone, my board booted all the way through Linux, started the Mad Catz daemons, and enumerated as a working keyboard (`0738:11a9`). Reconnecting the main keyboard and numpad modules in this state gave me a working keyboard again (just without key backlighting, which needs external power).
 
@@ -88,7 +85,7 @@ If you want to inspect the stock system or trace boot messages back to source, t
 
 ## Boot Logs
 
-Here is what a failing boot loop looks like over UART (resetting right after `Panel Init - success` every ~6.3 seconds), compared against a clean boot reaching `madcatz login:`.
+Here is what a failing boot loop looks like over UART (resetting right after `Panel Init - success` every \~6.3 seconds), compared against a clean boot reaching `madcatz login:`.
 
 <details>
 <summary>Failed boot log (USB-only with LCD connected — rebooting every ~6.3s)</summary>
@@ -545,20 +542,23 @@ Right now there is a working way to get the board fully booted and use both the 
 
 I might keep digging into the power rails later with an oscilloscope / logic analyzer. If I come back to it and find the root cause, I'll add an update at the end of this post.
 
----
+***
 
 ## AI Investigation Notes
 
-Summary of the deeper technical findings collected during debugging:
+<details>
+<summary>Summary of the deeper technical findings collected during debugging</summary>
 
 - **ROM recovery & updater internals:** Holding Mode 3 brings up the i.MX233 Boot ROM over USB HID (`066f:3780`, BLTC protocol, 144-byte HID report descriptor). It stayed connected for >6 minutes with zero resets. Inspecting `STRIKE7_Firmware_v203.exe` (SHA-256 `d39a7d95ab8fffc2ab5d7aa599baf15beb4b8d4bce23f4ae79062be031e5d285`) showed that `ucl.xml` sends `updater.sb`, waits for `066f:37ff`, erases `/dev/mtd0` before writing `imx23_linux.sb` via `kobs-ng`, and extracts `big_rootfs.tar.bz2` over `ubi0_0`. Because NAND booted cleanly once power cooperated, we skipped reflashing to avoid bricking an already readable flash image.
-- **Watchdog ruled out as the primary cause:** The kernel prints `mxs watchdog: initialized, heartbeat 19 sec`, and `etc/rc.d/rc.madcatz` starts `/sbin/watchdog -T 15 -t 5 /dev/watchdog` (15 s timeout, 5 s kick). In Freescale's `mxs-wdt.c`, `mxs_wdt_probe()` explicitly calls `wdt_disable()` until `/dev/watchdog` is opened. Across captures, abrupt resets occurred mid-`PowerPrep` (0.2–0.6 s), right after `Panel Init - success` (20 consecutive cycles at 6.319 s ± 8 ms), mid-kernel init (~8.8 s), and 3.2 s after `Starting watchdog` — all incompatible with the 15 s / 19 s watchdog timing.
+- **Watchdog ruled out as the primary cause:** The kernel prints `mxs watchdog: initialized, heartbeat 19 sec`, and `etc/rc.d/rc.madcatz` starts `/sbin/watchdog -T 15 -t 5 /dev/watchdog` (15 s timeout, 5 s kick). In Freescale's `mxs-wdt.c`, `mxs_wdt_probe()` explicitly calls `wdt_disable()` until `/dev/watchdog` is opened. Across captures, abrupt resets occurred mid-`PowerPrep` (0.2–0.6 s), right after `Panel Init - success` (20 consecutive cycles at 6.319 s ± 8 ms), mid-kernel init (\~8.8 s), and 3.2 s after `Starting watchdog` — all incompatible with the 15 s / 19 s watchdog timing.
 - **i.MX233 integrated PMU & rail measurements:** The i.MX233 integrates its own 4.2 V linear regulator (`VDD4P2`) feeding an internal single-inductor multi-output DC-DC converter ([NXP AN3883](https://www.nxp.com/docs/en/application-note/AN3883.pdf)), with a default `VDD4P2` brownout threshold of 3.6 V (`HW_POWER_DCDC4P2.B.BO = 0`). Multimeter checks on the mainboard (with LCD, keyboard, external PSU, and UART ground all disconnected):
-  - `USB_5V`: ~4.8 V (minor dips to ~4.69 V)
-  - `C100` (`VDD4P2` rail): **4.26 V** steady when running, but collapsing from **4.2 V down to 2.4–3.2 V** every ~10 s when failing
-  - `C101` (`VDDD` core): 1.55–1.6 V, dipping to 1.3–1.39 V
-  - `C102` (`VDDA` analog): steady ~1.8 V
-  - `C103` (`VDDIO` I/O): 3.33 V, dipping to 3.18 V
+    - `USB_5V`: \~4.8 V (minor dips to \~4.69 V)
+    - `C100` (`VDD4P2` rail): **4.26 V** steady when running, but collapsing from **4.2 V down to 2.4–3.2 V** every \~10 s when failing
+    - `C101` (`VDDD` core): 1.55–1.6 V, dipping to 1.3–1.39 V
+    - `C102` (`VDDA` analog): steady \~1.8 V
+    - `C103` (`VDDIO` I/O): 3.33 V, dipping to 3.18 V
 - **External power & USB daughterboard:** Power enters through a separate daughterboard containing the `FE1.1s` USB hub (`1a40:0101`), a `MIC2026-2YM` dual USB port power switch (`U103`, rated 2.7–5.5 V operating / 6.0 V abs max), fuse `F100`, protection diodes, and three 100 µF 10 V electrolytic capacitors (`C123` on the 5 V supply, the other two on the switched downstream ports). Plugging in the original 5.8 V external adapter (measured 5.9 V unloaded, 5.8 V at `U103` pin 7) immediately kicked a stable, LCD-less board into 9.6-second reboot loops — and the internal RTC kept counting across those resets.
-- **Rest-time / thermal sensitivity:** Leaving the board unpowered for ~2 minutes with the LCD unplugged allowed clean boots that stayed up for >10 minutes (with both keyboard and numpad working over I²C/USB). Unplugging for only ~18 seconds and reconnecting put it straight back into progressively shorter resets (8.90 s → 8.87 s → 8.82 s), pointing toward a marginal power-delivery component, residual charge, or thermal drift rather than firmware corruption.
+- **Rest-time / thermal sensitivity:** Leaving the board unpowered for \~2 minutes with the LCD unplugged allowed clean boots that stayed up for >10 minutes (with both keyboard and numpad working over I²C/USB). Unplugging for only \~18 seconds and reconnecting put it straight back into progressively shorter resets (8.90 s → 8.87 s → 8.82 s), pointing toward a marginal power-delivery component, residual charge, or thermal drift rather than firmware corruption.
 - **Next step if revisited:** Capture `USB_5V` and `C100` (`VDD4P2`) simultaneously on a dual-channel oscilloscope (falling-edge trigger on `C100` at 3.8 V) to determine whether `VDD4P2` collapses before the SoC resets or drops as a consequence of a reset triggered elsewhere.
+
+</details>
