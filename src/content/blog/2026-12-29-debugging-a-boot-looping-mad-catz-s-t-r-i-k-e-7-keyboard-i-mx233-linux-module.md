@@ -64,7 +64,7 @@ In my case, the board stayed rock-solid in recovery mode for over 6 minutes with
 
 ## Disconnecting the LCD
 
-A quick workaround to check if the board can finish booting is to unplug the LCD panel:
+A quick workaround (IN MY CASE ONLY!) to check if the board can finish booting is to unplug the LCD panel:
 
 1. Disconnect USB and the external power brick completely.
 2. Release the latch on the mainboard's LCD ribbon connector (`J200`) and slide the flex cable out gently. Don't hot-plug it while powered.
