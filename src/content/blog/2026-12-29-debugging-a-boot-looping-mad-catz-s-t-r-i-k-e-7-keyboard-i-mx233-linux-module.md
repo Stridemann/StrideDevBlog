@@ -85,7 +85,7 @@ If you want to inspect the stock system or trace boot messages back to source, t
 
 ## Boot Logs
 
-Here is what a failing boot loop looks like over UART (resetting right after `Panel Init - success` every \~6.3 seconds), compared against a clean boot reaching `madcatz login:`.
+Here is what a failing boot loop looks like over UART (resetting right after `Panel Init - success` every ~6.3 seconds), compared against a clean boot reaching `madcatz login:`.
 
 <details>
 <summary>Failed boot log (USB-only with LCD connected — rebooting every ~6.3s)</summary>
@@ -564,3 +564,45 @@ Some other discussions on reboots in reddit thread: [https://www.reddit.com/r/Ma
 - **Next step if revisited:** Capture `USB_5V` and `C100` (`VDD4P2`) simultaneously on a dual-channel oscilloscope (falling-edge trigger on `C100` at 3.8 V) to determine whether `VDD4P2` collapses before the SoC resets or drops as a consequence of a reset triggered elsewhere.
 
 </details>
+
+`===========================================================================`
+
+UPD 12/29/26
+
+Interesting finding: each individual keyboard that connects to the main board is actually an independent device and it's perfectly capable of operating as a standalone USB keyboard!, although Mad Catz appears to use I²C instead.
+
+It has 2 main chips:
+
+Cypress CY7C64215 — enCoRe III (Full Speed USB Controller) [Official datasheet](https://www.infineon.com/assets/row/public/documents/30/49/infineon-cy7c64215-encore-iii-full-speed-usb-controller-datasheet-en.pdf) :
+
+- 8-bit M8C processor at 24 MHz.
+- 16 KB flash and 1 KB RAM.
+- USB 2.0 Full Speed controller.
+- I²C, SPI, UART, ADC and PWM.
+- Its own firmware and watchdog.
+
+AS1112 — LED controller[Official datasheet](https://look.ams-osram.com/m/428f0691f183ad98/original/AS1112-DS000164.pdf) :
+
+- 16 independent constant-current channels.
+- 12-bit PWM — 4,096 brightness levels per channel.
+- 6-bit current correction.
+- Up to 100 mA per channel.
+- SPI-compatible interface.
+- LED fault detection and thermal protection.
+
+We can now reconstruct the likely architecture:
+
+`i.MX233 (Linux, 454 MHz)`
+`    │`
+`    ├── I²C 0x47 — Numpad`
+`    │       └── CY7C64215`
+`    │             ├── Key matrix`
+`    │             └── AS1112 → LEDs`
+`    │`
+`    ├── I²C 0x48 — Main keyboard`
+`    │       └── Probably similar architecture`
+`    │`
+`    ├── LCD + Touchscreen`
+`    └── USB → Computer`
+
+I'll try to make them working by directly connecting to a computer later.
