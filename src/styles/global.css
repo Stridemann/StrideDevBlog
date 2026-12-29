@@ -147,3 +147,20 @@ pre {
 .copy-code:active {
   @apply scale-90 transition-transform;
 }
+
+/* collapsible spoilers / hidden logs inside posts */
+article details {
+  @apply my-5 overflow-hidden rounded-lg border border-black/15 dark:border-white/20;
+}
+
+article details > summary {
+  @apply cursor-pointer select-none px-4 py-2.5 text-sm font-medium text-black transition-colors hover:bg-black/5 dark:text-white dark:hover:bg-white/5;
+}
+
+article details[open] > summary {
+  @apply border-b border-black/10 bg-black/[0.03] dark:border-white/15 dark:bg-white/[0.04];
+}
+
+article details > :not(summary) {
+  @apply mx-4 my-3;
+}

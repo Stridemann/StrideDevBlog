@@ -46,7 +46,17 @@ content:
       - name: body
         label: Content
         type: rich-text
-        description: Write your post here. Drag & drop or paste multiple images directly into the text, or type / to insert blocks.
+        description: Write your post here. Drag & drop or paste multiple images directly into the text, or type / to insert blocks (e.g. /spoiler).
+        options:
+          html:
+            keep: [details, summary]
+          snippets:
+            - label: Spoiler / Collapsible
+              source: |
+                <details>
+                  <summary>Click to expand</summary>
+                  <p>Hidden content or log here...</p>
+                </details>
 
   - name: settings
     label: Site Settings
