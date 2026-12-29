@@ -542,6 +542,8 @@ Right now there is a working way to get the board fully booted and use both the 
 
 I might keep digging into the power rails later with an oscilloscope / logic analyzer. If I come back to it and find the root cause, I'll add an update at the end of this post.
 
+Some other discussions on reboots in reddit thread: [https://www.reddit.com/r/MadCatz/comments/181ooes/strike7_keeps_rebooting_win10/](https://www.reddit.com/r/MadCatz/comments/181ooes/strike7_keeps_rebooting_win10/) 
+
 ***
 
 ## AI Investigation Notes
