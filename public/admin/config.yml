@@ -1,0 +1,118 @@
+backend:
+  name: github
+  repo: Stridemann/StrideDevBlog
+  branch: main
+
+site_url: https://stridemann.github.io/StrideDevBlog/
+
+media_folder: public/uploads
+public_folder: /uploads
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: blog
+    label: Posts
+    label_singular: Post
+    folder: src/content/blog
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    extension: md
+    format: yaml-frontmatter
+    sortable_fields: [date, title]
+    summary: "{{title}} ({{date}})"
+    fields:
+      - name: title
+        label: Title
+        widget: string
+      - name: date
+        label: Date
+        widget: datetime
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+      - name: description
+        label: Subtext / Summary (optional)
+        widget: text
+        required: false
+        hint: Short preview shown under the title on the main wall.
+      - name: image
+        label: Cover Image (optional)
+        widget: image
+        required: false
+        hint: Optional thumbnail/banner displayed on the wall and top of the post.
+      - name: tags
+        label: Tags (optional)
+        widget: list
+        required: false
+        hint: Comma-separated tags, e.g. devlog, reverse-engineering
+      - name: draft
+        label: Draft
+        widget: boolean
+        default: false
+        required: false
+        hint: Drafts are hidden from the published blog.
+      - name: body
+        label: Content
+        widget: richtext
+        buttons:
+          - heading-two
+          - heading-three
+          - bold
+          - italic
+          - strikethrough
+          - code
+          - link
+          - bulleted-list
+          - numbered-list
+          - quote
+        editor_components:
+          - image
+          - code-block
+          - table
+          - hr
+          - spoiler
+
+  - name: settings
+    label: Site Settings
+    files:
+      - name: site
+        label: General & Comments
+        file: src/data/site.json
+        format: json
+        fields:
+          - name: title
+            label: Blog Title
+            widget: string
+          - name: description
+            label: Site Description (SEO / RSS)
+            widget: text
+          - name: author
+            label: Author Name
+            widget: string
+          - name: intro
+            label: Wall Intro (optional)
+            widget: text
+            required: false
+          - name: email
+            label: Contact Email (optional)
+            widget: string
+            required: false
+          - name: socials
+            label: Social Links (optional)
+            widget: list
+            required: false
+            fields:
+              - { name: name, label: Label, widget: string }
+              - { name: href, label: URL, widget: string }
+          - name: giscus
+            label: GitHub Comments (Giscus)
+            widget: object
+            required: false
+            fields:
+              - { name: enabled, label: Enable Comments, widget: boolean, default: false }
+              - { name: repo, label: "Repository (owner/repo)", widget: string, required: false }
+              - { name: repoId, label: "Repository ID (data-repo-id)", widget: string, required: false }
+              - { name: category, label: Discussion Category, widget: string, default: Announcements, required: false }
+              - { name: categoryId, label: "Category ID (data-category-id)", widget: string, required: false }

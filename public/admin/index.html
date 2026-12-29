@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-pagefind-ignore>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Blog Admin — Sveltia CMS</title>
+  </head>
+  <body data-pagefind-ignore>
+    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <script>
+      if (window.CMS) {
+        window.CMS.registerEditorComponent({
+          id: "spoiler",
+          label: "Spoiler / Collapsible",
+          summary: "{{summary}}",
+          fields: [
+            {
+              name: "summary",
+              label: "Clickable Title",
+              widget: "string",
+              default: "Click to expand",
+            },
+            {
+              name: "content",
+              label: "Hidden Content / Log",
+              widget: "richtext",
+            },
+          ],
+          pattern:
+            /^<details>\s*<summary>(?<summary>.+?)<\/summary>\s*(?<content>[\s\S]+?)\s*<\/details>$/m,
+          toBlock: ({ summary = "Click to expand", content = "" } = {}) =>
+            `<details>\n<summary>${summary}</summary>\n\n${content}\n\n</details>`,
+          toPreview: ({ summary = "Click to expand", content = "" } = {}) =>
+            `<details open><summary>${summary}</summary><div>${content}</div></details>`,
+        });
+      }
+    </script>
+  </body>
+</html>
