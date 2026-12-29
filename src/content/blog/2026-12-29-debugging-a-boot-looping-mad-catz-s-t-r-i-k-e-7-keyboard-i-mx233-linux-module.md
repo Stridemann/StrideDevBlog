@@ -569,7 +569,9 @@ Some other discussions on reboots in reddit thread: [https://www.reddit.com/r/Ma
 
 UPD 12/29/26
 
-Interesting finding: each individual keyboard that connects to the main board is actually an independent device and it's perfectly capable of operating as a standalone USB keyboard!, although Mad Catz appears to use I²C instead.
+Interesting finding: each individual keyboard that connects to the main board is actually an independent device and it's perfectly capable of operating as a standalone USB keyboard!
+
+Mad Catz may have implemented only I²C communication in its firmware. The presence of USB hardware doesn't guarantee USB functionality.
 
 It has 2 main chips:
 
