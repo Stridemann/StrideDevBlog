@@ -592,17 +592,19 @@ AS1112 — LED controller[Official datasheet](https://look.ams-osram.com/m/428f0
 
 We can now reconstruct the likely architecture:
 
-`i.MX233 (Linux, 454 MHz)`
-`    │`
-`    ├── I²C 0x47 — Numpad`
-`    │       └── CY7C64215`
-`    │             ├── Key matrix`
-`    │             └── AS1112 → LEDs`
-`    │`
-`    ├── I²C 0x48 — Main keyboard`
-`    │       └── Probably similar architecture`
-`    │`
-`    ├── LCD + Touchscreen`
-`    └── USB → Computer`
+```plain
+i.MX233 (Linux, 454 MHz)
+    │
+    ├── I²C 0x47 — Numpad
+    │       └── CY7C64215
+    │             ├── Key matrix
+    │             └── AS1112 → LEDs
+    │
+    ├── I²C 0x48 — Main keyboard
+    │       └── Probably similar architecture
+    │
+    ├── LCD + Touchscreen
+    └── USB → Computer
+```
 
 I'll try to make them working by directly connecting to a computer later.
