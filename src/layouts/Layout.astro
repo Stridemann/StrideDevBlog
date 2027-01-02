@@ -9,16 +9,34 @@ type Props = {
   title: string;
   description?: string;
   image?: string;
+  type?: "website" | "article";
+  publishedDate?: Date;
+  tags?: string[];
 };
 
-const { title, description = SITE.DESCRIPTION, image } = Astro.props;
+const {
+  title,
+  description = SITE.DESCRIPTION,
+  image,
+  type = "website",
+  publishedDate,
+  tags,
+} = Astro.props;
 const pageTitle = title === SITE.TITLE ? SITE.TITLE : `${title} | ${SITE.TITLE}`;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <Head title={pageTitle} description={description} image={image} />
+    <Head
+      title={pageTitle}
+      headline={title}
+      description={description}
+      image={image}
+      type={type}
+      publishedDate={publishedDate}
+      tags={tags}
+    />
   </head>
   <body>
     <noscript>
