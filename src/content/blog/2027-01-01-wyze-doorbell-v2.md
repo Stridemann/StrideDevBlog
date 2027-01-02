@@ -1,6 +1,7 @@
 ---
 title: Wyze doorbell v2
 date: 2027-01-01
+description: Investigating Wyze doorbell v2 firmware, flashing Thingino (custom firmware).
 image: /uploads/Wyze_Glass_wide_banner.png
 draft: true
 ---
@@ -111,17 +112,23 @@ if [ ! -f $DEBUG_STATUS ]; then
 
 ## Thingino (custom firmware)
 
+Custom firmware that will give own web interface. Features:
+
+- Full 2048×1536 H.264/H.265 video over RTSP / ONVIF / MJPEG (preconfigured with vertical 270° doorbell rotation)
+- IR night vision / IR-cut filter
+- microphone, and speaker (including two-way audio via RTSP backchannel).
+
 ### Getting a firmware
 
 Direct link to a builder: [https://image-builder.thingino.com/?board=wyze_vdb2_t31x_sc301iot_atbm6031&branch=master](https://image-builder.thingino.com/?board=wyze_vdb2_t31x_sc301iot_atbm6031&branch=master) 
 
-- Exact Thingino profile: `wyze_vdb2_t31x_sc301iot_atbm6031` ([Thingino Wyze Video Doorbell 2](https://thingino.com/cameras/132), [Wiki](https://github-wiki-see.page/m/themactep/thingino-firmware/wiki/Camera:-Wyze-Video-Doorbell-2)).
-- T31X is eFuse secure-boot locked: Only Thingino's `master` branch supports it (do not use the `ciao` branch).
-    - Avoid the older 2026 release images (boot hang bug)
+Exact Thingino profile: `wyze_vdb2_t31x_sc301iot_atbm6031` ([Thingino Wyze Video Doorbell 2](https://thingino.com/cameras/132), [Wiki](https://github-wiki-see.page/m/themactep/thingino-firmware/wiki/Camera:-Wyze-Video-Doorbell-2)). I downloaded as `thingino-wyze_vdb2_t31x_sc301iot_atbm6031.bin` file.
+
+Note: T31X is eFuse secure-boot locked: Only Thingino's `master` branch supports it (do not use the `ciao` branch). **Avoid the older 2026 release images** (boot hang bug).
 
 Bonus: we won't need to desolder again to recover: once we solder the flash chip back onto the PCB, Wyze VDB2 supports Ingenic USB Cloner (DFU) mode over its USB port (using an OTG adapter + USB-A-to-A data cable with `thingino-dfu` / Thingino Web Flasher).
 
-### Flashing a firmware
+### Flashing firmware
 
 Before flashing, we check both firmware to be identical size (16777216):
 
