@@ -118,6 +118,8 @@ Custom firmware that will give own web interface. Features:
 - IR night vision / IR-cut filter
 - microphone, and speaker (including two-way audio via RTSP backchannel).
 
+**Official guide page**: [https://github.com/thingino/firmware/wiki/Camera:-Wyze-Video-Doorbell-2](https://github.com/thingino/firmware/wiki/Camera:-Wyze-Video-Doorbell-2)
+
 ### Getting a firmware
 
 Direct link to a builder: [https://image-builder.thingino.com/?board=wyze_vdb2_t31x_sc301iot_atbm6031&branch=master](https://image-builder.thingino.com/?board=wyze_vdb2_t31x_sc301iot_atbm6031&branch=master) 
